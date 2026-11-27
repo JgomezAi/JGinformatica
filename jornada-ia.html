@@ -394,7 +394,8 @@ footer { padding-block: 32px; color: var(--ink-2); font-size: .9rem; }
           </div>
           <div class="hp" aria-hidden="true"><label>No completar <input name="website" tabindex="-1" autocomplete="off"></label></div>
           <button class="btn block" type="submit" id="submitBtn">Inscribirme</button>
-          <p class="fine">Al inscribirte te mostramos el link de pago de Mercado Pago. Tu lugar queda confirmado con el pago.</p>
+          <p class="fine" id="stdFine">Al inscribirte te mostramos el link de pago de Mercado Pago. Tu lugar queda confirmado con el pago.</p>
+          <p class="fine" id="bfFine" hidden>Precio Black Friday: al inscribirte, pedime el link de pago de $25.000 por WhatsApp. Tu lugar queda confirmado con el pago.</p>
           <div class="status" id="status" role="alert"></div>
         </div>
 
@@ -450,13 +451,17 @@ footer { padding-block: 32px; color: var(--ink-2); font-size: .9rem; }
     EVENTO: new Date('2026-12-02T18:00:00-03:00'),
     PRE: { precio: 25000, link: 'https://mpago.la/2XthLMo' },
     GEN: { precio: 35000, link: 'https://mpago.la/2TYeocf' },
-    WA: '5491131531202'
+    WA: '5491131531202',
+    // Black Friday: precio especial hasta el domingo 29/11; el pago se pide por WhatsApp
+    BF: { hasta: new Date('2026-11-29T23:59:59-03:00'), precio: 25000 }
   };
+  var esBF = function () { return new Date() <= CFG.BF.hasta; };
   var $ = function (id) { return document.getElementById(id); };
   var pesos = function (n) { return '$' + n.toLocaleString('es-AR'); };
   var state = { count: null };
 
   function tarifa(count) {
+    if (esBF()) return { pre: false, bf: true, precio: CFG.BF.precio, link: null };
     var pre = new Date() <= CFG.FIN_PREVENTA && (count === null || count < CFG.PREVENTA_CUPO);
     return pre ? { pre: true, precio: CFG.PRE.precio, link: CFG.PRE.link } : { pre: false, precio: CFG.GEN.precio, link: CFG.GEN.link };
   }
@@ -466,7 +471,15 @@ footer { padding-block: 32px; color: var(--ink-2); font-size: .9rem; }
     $('priceNow').textContent = pesos(t.precio);
     $('fpPrice').textContent = pesos(t.precio);
     $('stickyBtn').textContent = 'Reservar mi lugar · ' + pesos(t.precio);
-    if (t.pre) {
+    if (t.bf) {
+      $('tierName').textContent = 'Black Friday';
+      $('tierBadge').textContent = '-30% hasta el domingo';
+      $('fpLabel').textContent = 'Precio Black Friday';
+      $('priceOld').hidden = false;
+      $('priceNote').textContent = 'Precio Black Friday hasta el domingo 29/11 a las 23:59. Anotate y pedí el link de pago por WhatsApp.';
+      $('heroCta').textContent = 'Quiero mi lugar a ' + pesos(t.precio);
+      $('bfFine').hidden = false; $('stdFine').hidden = true;
+    } else if (t.pre) {
       $('tierName').textContent = 'Precio preventa';
       $('fpLabel').textContent = 'Precio preventa vigente';
       $('priceOld').hidden = false;
@@ -489,8 +502,9 @@ footer { padding-block: 32px; color: var(--ink-2); font-size: .9rem; }
   }
 
   function tick() {
-    var target = new Date() <= CFG.FIN_PREVENTA ? CFG.FIN_PREVENTA : CFG.EVENTO;
+    var target = esBF() ? CFG.BF.hasta : (new Date() <= CFG.FIN_PREVENTA ? CFG.FIN_PREVENTA : CFG.EVENTO);
     if (target === CFG.EVENTO) $('cdLabel').textContent = 'para la jornada del miércoles 2/12';
+    if (target === CFG.BF.hasta) $('cdLabel').textContent = 'para que termine el precio Black Friday';
     var ms = Math.max(0, target - new Date());
     var d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
     var p = function (n) { return String(n).padStart(2, '0'); };
@@ -541,6 +555,27 @@ footer { padding-block: 32px; color: var(--ink-2); font-size: .9rem; }
 
     var btn = $('submitBtn'); btn.disabled = true; btn.textContent = 'Enviando…';
     var t = tarifa(state.count);
+
+    if (t.bf) {
+      // Black Friday: aviso por mail a Javier y el pago se pide por WhatsApp (no se usa la planilla, que manda el link de $35.000).
+      var resumenBF = 'Nombre: ' + data.nombre + '\nTeléfono: ' + data.telefono + '\nEmail: ' + data.email + '\nNegocio: ' + data.negocio;
+      fetch(CFG.FALLBACK_MAIL, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ _subject: 'Inscripción BLACK FRIDAY – Jornada IA 2/12', Nombre: data.nombre, Telefono: data.telefono, Email: data.email, Negocio: data.negocio, Tarifa: 'Black Friday ' + pesos(t.precio), _honey: data.website, _template: 'table', _captcha: 'false' })
+      }).catch(function () {}).then(function () {
+        btn.disabled = false; btn.textContent = 'Inscribirme';
+        $('payBtn').hidden = true;
+        $('doneTitle').textContent = '¡Casi listo, ' + data.nombre.split(' ')[0] + '!';
+        $('doneText').textContent = 'Tu precio Black Friday es ' + pesos(t.precio) + '. Escribime por WhatsApp con el botón de abajo y te paso el link de pago para confirmar tu lugar.';
+        $('waLink').href = 'https://wa.me/' + CFG.WA + '?text=' + encodeURIComponent('Hola Javier, me anoté a la Jornada IA del 2/12 con el precio Black Friday ($25.000). Pasame el link de pago, por favor.\n' + resumenBF);
+        $('waLink').textContent = 'Pedir link de pago por WhatsApp';
+        $('waLink').className = 'btn block';
+        $('formBody').hidden = true;
+        $('done').classList.add('show');
+        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      return;
+    }
 
     var timeout = new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, 20000); });
     function porMail() {
