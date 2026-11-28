@@ -172,6 +172,14 @@ form.card { padding: clamp(20px,3vw,30px); border: 1px solid var(--line-2); bord
 .done p { margin-top: 10px; color: var(--ink-2); }
 .done .btn { margin-top: 20px; }
 .done .alt { display: block; margin-top: 12px; font-size: .9rem; color: var(--ink-2); }
+.transfer { margin-top: 20px; text-align: left; border: 1px solid var(--line, rgba(255,255,255,.12)); border-radius: 14px; padding: 16px 18px; background: rgba(255,255,255,.03); }
+.transfer h4 { font: 700 1rem var(--display); margin-bottom: 4px; }
+.transfer .amt { color: var(--cyan); font-weight: 800; }
+.transfer dl { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 10px; align-items: center; margin-top: 10px; font-size: .95rem; }
+.transfer dt { color: var(--ink-2); }
+.transfer dd { margin: 0; font-weight: 600; word-break: break-all; }
+.transfer button { font: 600 .8rem inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.18); background: transparent; color: inherit; cursor: pointer; }
+.transfer .or { margin: 14px 0 0; font-size: .85rem; color: var(--ink-2); text-align: center; }
 
 /* FAQ */
 .faq { margin-top: 32px; display: grid; gap: 10px; max-width: 820px; }
@@ -394,8 +402,8 @@ footer { padding-block: 32px; color: var(--ink-2); font-size: .9rem; }
           </div>
           <div class="hp" aria-hidden="true"><label>No completar <input name="website" tabindex="-1" autocomplete="off"></label></div>
           <button class="btn block" type="submit" id="submitBtn">Inscribirme</button>
-          <p class="fine" id="stdFine">Al inscribirte te mostramos el link de pago de Mercado Pago. Tu lugar queda confirmado con el pago.</p>
-          <p class="fine" id="bfFine" hidden>Precio Black Friday: al inscribirte, pedime el link de pago de $25.000 por WhatsApp. Tu lugar queda confirmado con el pago.</p>
+          <p class="fine" id="stdFine">Al inscribirte te mostramos el link de Mercado Pago y los datos para transferir. Tu lugar queda confirmado con el pago.</p>
+          <p class="fine" id="bfFine" hidden>Precio Black Friday: al inscribirte te mostramos los datos para transferir $25.000. Tu lugar queda confirmado con el pago.</p>
           <div class="status" id="status" role="alert"></div>
         </div>
 
@@ -404,6 +412,15 @@ footer { padding-block: 32px; color: var(--ink-2); font-size: .9rem; }
           <h3 id="doneTitle">¡Ya estás anotado!</h3>
           <p id="doneText">Para confirmar tu lugar, aboná con Mercado Pago.</p>
           <a class="btn block" id="payBtn" href="https://mpago.la/2XthLMo" target="_blank" rel="noopener">Pagar con Mercado Pago</a>
+          <div class="transfer" id="transfer">
+            <h4>Transferencia bancaria · <span class="amt" id="trAmt">$35.000</span></h4>
+            <dl>
+              <dt>Alias</dt><dd id="trAlias">EFECTO.GRADA.CHACAL</dd><button type="button" data-copy="EFECTO.GRADA.CHACAL">Copiar</button>
+              <dt>CBU</dt><dd>0110003730000309507483</dd><button type="button" data-copy="0110003730000309507483">Copiar</button>
+              <dt>Titular</dt><dd>Javier Hernán Gomez</dd><span></span>
+            </dl>
+            <p class="or">Después de transferir, mandame el comprobante por WhatsApp para confirmar tu lugar.</p>
+          </div>
           <a class="alt" id="waLink" href="https://wa.me/5491131531202" target="_blank" rel="noopener">¿Dudas? Escribime por WhatsApp</a>
         </div>
       </form>
@@ -476,7 +493,7 @@ footer { padding-block: 32px; color: var(--ink-2); font-size: .9rem; }
       $('tierBadge').textContent = '-30% hasta el domingo';
       $('fpLabel').textContent = 'Precio Black Friday';
       $('priceOld').hidden = false;
-      $('priceNote').textContent = 'Precio Black Friday hasta el domingo 29/11 a las 23:59. Anotate y pedí el link de pago por WhatsApp.';
+      $('priceNote').textContent = 'Precio Black Friday hasta el domingo 29/11 a las 23:59. Podés pagar por transferencia.';
       $('heroCta').textContent = 'Quiero mi lugar a ' + pesos(t.precio);
       $('bfFine').hidden = false; $('stdFine').hidden = true;
     } else if (t.pre) {
@@ -565,10 +582,11 @@ footer { padding-block: 32px; color: var(--ink-2); font-size: .9rem; }
       }).catch(function () {}).then(function () {
         btn.disabled = false; btn.textContent = 'Inscribirme';
         $('payBtn').hidden = true;
+        $('trAmt').textContent = pesos(t.precio);
         $('doneTitle').textContent = '¡Casi listo, ' + data.nombre.split(' ')[0] + '!';
-        $('doneText').textContent = 'Tu precio Black Friday es ' + pesos(t.precio) + '. Escribime por WhatsApp con el botón de abajo y te paso el link de pago para confirmar tu lugar.';
-        $('waLink').href = 'https://wa.me/' + CFG.WA + '?text=' + encodeURIComponent('Hola Javier, me anoté a la Jornada IA del 2/12 con el precio Black Friday ($25.000). Pasame el link de pago, por favor.\n' + resumenBF);
-        $('waLink').textContent = 'Pedir link de pago por WhatsApp';
+        $('doneText').textContent = 'Tu precio Black Friday es ' + pesos(t.precio) + '. Transferí a la cuenta de abajo y mandame el comprobante por WhatsApp para confirmar tu lugar.';
+        $('waLink').href = 'https://wa.me/' + CFG.WA + '?text=' + encodeURIComponent('Hola Javier, me anoté a la Jornada IA del 2/12 con el precio Black Friday ($25.000). Te mando el comprobante de la transferencia.\n' + resumenBF);
+        $('waLink').textContent = 'Enviar comprobante por WhatsApp';
         $('waLink').className = 'btn block';
         $('formBody').hidden = true;
         $('done').classList.add('show');
@@ -601,10 +619,11 @@ footer { padding-block: 32px; color: var(--ink-2); font-size: .9rem; }
       var resumen = 'Nombre: ' + data.nombre + '\nTeléfono: ' + data.telefono + '\nEmail: ' + data.email + '\nNegocio: ' + data.negocio;
       $('payBtn').href = link;
       $('payBtn').textContent = 'Pagar ' + pesos(precio) + ' con Mercado Pago';
+      $('trAmt').textContent = pesos(precio);
       $('doneTitle').textContent = j.ok ? '¡Listo, ' + data.nombre.split(' ')[0] + '!' : 'Último paso, ' + data.nombre.split(' ')[0];
       $('doneText').textContent = j.ok
-        ? 'Para confirmarlo, aboná ' + pesos(precio) + ' con Mercado Pago.' + (j.viaMail ? '' : ' También te enviamos el link por mail.')
-        : 'Aboná ' + pesos(precio) + ' con Mercado Pago y mandanos tus datos por WhatsApp con el botón de abajo para reservar tu lugar.';
+        ? 'Para confirmarlo, aboná ' + pesos(precio) + ' con Mercado Pago o por transferencia.' + (j.viaMail ? '' : ' También te enviamos el link por mail.')
+        : 'Aboná ' + pesos(precio) + ' con Mercado Pago o por transferencia y mandanos tus datos por WhatsApp con el botón de abajo para reservar tu lugar.';
       $('waLink').href = 'https://wa.me/' + CFG.WA + '?text=' + encodeURIComponent(j.ok
         ? 'Hola Javier, me inscribí a la Jornada IA del 2/12 (' + data.nombre + '). Te paso el comprobante de pago.'
         : 'Hola Javier, quiero inscribirme a la Jornada IA del 2/12.\n' + resumen);
@@ -612,6 +631,12 @@ footer { padding-block: 32px; color: var(--ink-2); font-size: .9rem; }
       $('formBody').hidden = true;
       $('done').classList.add('show');
       form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  });
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-copy');
+      (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { b.textContent = '¡Copiado!'; setTimeout(function () { b.textContent = 'Copiar'; }, 1500); }, function () { window.prompt('Copiá el dato:', v); });
     });
   });
 })();
