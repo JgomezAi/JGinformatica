@@ -15,14 +15,14 @@ Clases: martes 12, jueves 14, martes 19 y jueves 21 de enero, de 19 a 21 h, por 
 
 ## Anuncio 2 · Arrancar el año (flyer feed)
 
-**Texto principal:** Enero es el mes para dejar armado lo que te va a vender el resto del año. En el curso Vendé más con IA aprendés a usar ChatGPT, Gemini y otras herramientas gratis para crear tus publicaciones, tus videos y tu campaña de Meta en minutos. 4 clases en vivo, con grabación y grupo de consultas. Cupos limitados.
+**Texto principal:** Enero es el mes para dejar armado lo que te va a vender el resto del año. En el curso Vendé más con IA aprendés a usar ChatGPT, Gemini y otras herramientas gratis para crear tus publicaciones, tus videos y tu campaña de Meta en minutos. 4 clases en vivo, con grabación y grupo de consultas. Precio de lanzamiento hasta el 2/1.
 
 **Título:** Arrancá 2027 vendiendo más con IA
 **Botón:** Enviar mensaje
 
 ## Anuncio 3 · Testimonio (para el recordatorio, desde el 5/1)
 
-**Texto principal:** "[Frase del alumno de la jornada]" — [Nombre], [rubro]. En diciembre hicimos la jornada presencial en CABA. Ahora la llevamos online para que la puedas hacer desde cualquier lugar del país. Últimos lugares en preventa hasta el viernes 9/1.
+**Texto principal:** "[Frase del alumno de la jornada]" — [Nombre], [rubro]. En diciembre hicimos la jornada presencial en CABA. Ahora la llevamos online para que la puedas hacer desde cualquier lugar del país. Precio de preventa hasta el viernes 9/1.
 
 **Título:** Lo que logró [Nombre] en una tarde
 **Botón:** Enviar mensaje
