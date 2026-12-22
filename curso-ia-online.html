@@ -461,11 +461,14 @@ footer { padding-block: 32px; color: var(--ink-2); font-size: .9rem; }
 <script>
 (function () {
   /* ====== CONFIGURACIÓN ======
-     Pegá en "link" el link de Mercado Pago de cada precio. Mientras esté vacío,
-     se muestran solo la transferencia y el botón de WhatsApp. */
+     MP_LIBRE: link de Mercado Pago donde el alumno carga el monto a mano.
+     Si está cargado, se usa para todos los precios y la página le indica qué monto poner.
+     "link"/"link2" de cada tramo: link con monto fijo (opcional, tiene prioridad).
+     Si no hay ningún link, se muestran solo la transferencia y el botón de WhatsApp. */
   var CFG = {
     FALLBACK_MAIL: 'https://formsubmit.co/ajax/clasesdeinformaticaenbsas@gmail.com',
     WA: '5491131531202',
+    MP_LIBRE: '',
     INICIO: new Date('2027-01-12T19:00:00-03:00'),
     TRAMOS: [
       { hasta: new Date('2027-01-02T23:59:59-03:00'), nombre: 'Precio de lanzamiento', badge: 'Hasta el sábado 2/1', precio: 25000, dos: 50000, link: '', link2: '', nota: 'Hasta el sábado 2 de enero. Del 3 al 9 de enero, $30.000. Después, $45.000.' },
@@ -540,7 +543,7 @@ footer { padding-block: 32px; color: var(--ink-2); font-size: .9rem; }
       .forEach(function (x) { var el = f[x[0]]; el.setAttribute('aria-invalid', x[1] ? 'false' : 'true'); if (!x[1] && !bad) bad = el; });
     if (bad) { err('Revisá los campos marcados.'); bad.focus(); return; }
 
-    var precio = dos ? t.dos : t.precio, link = dos ? t.link2 : t.link;
+    var precio = dos ? t.dos : t.precio, fijo = dos ? t.link2 : t.link, link = fijo || CFG.MP_LIBRE;
     var btn = $('submitBtn'); btn.disabled = true; btn.textContent = 'Enviando…';
     var resumen = 'Nombre: ' + data.nombre + '\nTeléfono: ' + data.telefono + '\nEmail: ' + data.email + '\nNegocio: ' + data.negocio + (data.localidad ? '\nLocalidad: ' + data.localidad : '') + (dos ? '\nSomos dos' : '');
     var envio = fetch(CFG.FALLBACK_MAIL, {
@@ -551,9 +554,9 @@ footer { padding-block: 32px; color: var(--ink-2); font-size: .9rem; }
     Promise.race([envio, timeout]).then(function () {
       btn.disabled = false; btn.textContent = 'Inscribirme';
       $('trAmt').textContent = pesos(precio);
-      if (link) { $('payBtn').href = link; $('payBtn').textContent = 'Pagar ' + pesos(precio) + ' con Mercado Pago'; $('payBtn').hidden = false; }
+      if (link) { $('payBtn').href = link; $('payBtn').textContent = fijo ? 'Pagar ' + pesos(precio) + ' con Mercado Pago' : 'Pagar con Mercado Pago (cargá ' + pesos(precio) + ')'; $('payBtn').hidden = false; }
       $('doneTitle').textContent = '¡Listo, ' + data.nombre.split(' ')[0] + '!';
-      $('doneText').textContent = 'Para confirmar tu lugar, aboná ' + pesos(precio) + (link ? ' con Mercado Pago o por transferencia' : ' por transferencia') + ' y mandame el comprobante por WhatsApp.';
+      $('doneText').textContent = 'Para confirmar tu lugar, aboná ' + pesos(precio) + (link ? ' con Mercado Pago o por transferencia' : ' por transferencia') + (link && !fijo ? '. En Mercado Pago cargá ese monto a mano' : '') + ' y mandame el comprobante por WhatsApp.';
       $('waLink').href = 'https://wa.me/' + CFG.WA + '?text=' + encodeURIComponent('Hola Javier, me inscribí al curso online Vendé más con IA (' + t.nombre + ' ' + pesos(precio) + '). Te mando el comprobante.\n' + resumen);
       $('formBody').hidden = true;
       $('done').classList.add('show');
