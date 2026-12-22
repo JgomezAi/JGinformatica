@@ -20,9 +20,9 @@ Clases: martes 12, jueves 14, martes 19 y jueves 21 de enero, de 19 a 21 h, por 
 **Título:** Arrancá 2027 vendiendo más con IA
 **Botón:** Enviar mensaje
 
-## Anuncio 3 · Testimonio (para el recordatorio, desde el 5/1)
+## Anuncio 3 · Testimonio (para el recordatorio, desde el martes 5/1)
 
-**Texto principal:** "[Frase del alumno de la jornada]" — [Nombre], [rubro]. En diciembre hicimos la jornada presencial en CABA. Ahora la llevamos online para que la puedas hacer desde cualquier lugar del país. Precio de preventa hasta el viernes 9/1.
+**Texto principal:** "[Frase del alumno de la jornada]" — [Nombre], [rubro]. En diciembre hicimos la jornada presencial en CABA. Ahora la llevamos online para que la puedas hacer desde cualquier lugar del país. Precio de preventa hasta el sábado 9/1.
 
 **Título:** Lo que logró [Nombre] en una tarde
 **Botón:** Enviar mensaje
