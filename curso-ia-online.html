@@ -465,6 +465,7 @@ footer { padding-block: 32px; color: var(--ink-2); font-size: .9rem; }
      "link"/"link2" de cada tramo: link con monto fijo (opcional, tiene prioridad).
      Si no hay ningún link, se muestran solo la transferencia y el botón de WhatsApp. */
   var CFG = {
+    SCRIPT_URL: '', // URL /exec de Apps Script: guarda cada inscripción en la planilla y avisa por mail
     FALLBACK_MAIL: 'https://formsubmit.co/ajax/clasesdeinformaticaenbsas@gmail.com',
     WA: '5491131531202',
     MP_LIBRE: 'https://link.mercadopago.com.ar/eventoencontrandonos',
@@ -545,10 +546,18 @@ footer { padding-block: 32px; color: var(--ink-2); font-size: .9rem; }
     var precio = dos ? t.dos : t.precio, fijo = dos ? t.link2 : t.link, link = fijo || CFG.MP_LIBRE;
     var btn = $('submitBtn'); btn.disabled = true; btn.textContent = 'Enviando…';
     var resumen = 'Nombre: ' + data.nombre + '\nTeléfono: ' + data.telefono + '\nEmail: ' + data.email + '\nNegocio: ' + data.negocio + (data.localidad ? '\nLocalidad: ' + data.localidad : '') + (dos ? '\nSomos dos' : '');
-    var envio = fetch(CFG.FALLBACK_MAIL, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({ _subject: 'Nueva inscripción – Curso online Vendé más con IA', Nombre: data.nombre, Telefono: data.telefono, Email: data.email, Negocio: data.negocio, Localidad: data.localidad, Lugares: dos ? '2' : '1', Tarifa: t.nombre + ' ' + pesos(precio), _honey: data.website, _template: 'table', _captcha: 'false' })
-    }).catch(function () {});
+    function porMail() {
+      return fetch(CFG.FALLBACK_MAIL, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ _subject: 'Nueva inscripción – Curso online Vendé más con IA', Nombre: data.nombre, Telefono: data.telefono, Email: data.email, Negocio: data.negocio, Localidad: data.localidad, Lugares: dos ? '2' : '1', Tarifa: t.nombre + ' ' + pesos(precio), _honey: data.website, _template: 'table', _captcha: 'false' })
+      });
+    }
+    // Primero la planilla (Apps Script); si no responde, se envía por mail para no perder la inscripción.
+    var envio = (CFG.SCRIPT_URL
+      ? fetch(CFG.SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ nombre: data.nombre, telefono: data.telefono, email: data.email, negocio: data.negocio, localidad: data.localidad, lugares: dos ? 2 : 1, tarifa: t.nombre, precio: precio, website: data.website }) })
+          .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error('script'); return j; })
+      : Promise.reject(new Error('sin script'))
+    ).catch(porMail).catch(function () {});
     var timeout = new Promise(function (res) { setTimeout(res, 8000); });
     Promise.race([envio, timeout]).then(function () {
       btn.disabled = false; btn.textContent = 'Inscribirme';
