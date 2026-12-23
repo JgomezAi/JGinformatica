@@ -4,7 +4,7 @@ Página del curso: https://jgomezai.github.io/JGinformatica/curso-ia-online.html
 Flyers: carpeta `flyers/curso-online/` (feed 1080x1350, historia 1080x1920, cuadrado 1080x1080).
 
 Precios: $25.000 hasta el sábado 2/1 · $30.000 del 3 al 9/1 · $45.000 desde el 10/1 · 2 lugares por $50.000 hasta el 9/1.
-Clases: martes 12, jueves 14, martes 19 y jueves 21 de enero, de 19 a 21 h, por Zoom, con grabación.
+Clases: martes 12, jueves 14, martes 19 y jueves 21 de enero, de 19 a 20:30 h, por Zoom, con grabación.
 
 ## Anuncio 1 · El resultado concreto (flyer cuadrado)
 
@@ -33,7 +33,7 @@ Clases: martes 12, jueves 14, martes 19 y jueves 21 de enero, de 19 a 21 h, por 
 
 En diciembre hicimos la jornada presencial en CABA. Ahora la llevamos online, para que la puedas hacer desde cualquier lugar del país.
 
-✅ 4 clases en vivo por Zoom, martes y jueves de 19 a 21
+✅ 4 clases en vivo por Zoom, martes y jueves de 19 a 20:30
 ✅ Tu flyer, tu video, tu página y tu campaña, hechos con IA
 ✅ Grabaciones y grupo de WhatsApp para consultas
 ✅ Sin saber de tecnología
